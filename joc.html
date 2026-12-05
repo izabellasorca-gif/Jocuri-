@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ce e evaluarea – Joc educațional introductiv</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #172554;
+      --primary-light: #eff6ff;
+      --accent: #d97706;
+      --accent-dark: #b45309;
+      --accent-light: #fffbeb;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #ef4444;
+      --error-text: #991b1b;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    .app-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .header-title-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-subtitle {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #bfdbfe;
+      font-weight: 600;
+    }
+
+    .header-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .score-badge {
+      background-color: var(--primary-dark);
+      border: 1px solid #3b82f6;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .btn-reset {
+      background-color: transparent;
+      color: #e2e8f0;
+      border: 1px solid #64748b;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .btn-reset:hover, .btn-reset:focus {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .reset-confirm-bar {
+      background-color: var(--accent-light);
+      border-bottom: 2px solid var(--accent);
+      padding: 0.85rem 1.25rem;
+      display: none;
+    }
+
+    .reset-confirm-bar.visible {
+      display: block;
+    }
+
+    .reset-confirm-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .reset-confirm-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 2.5rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 600px) {
+      .card {
+        padding: 2rem;
+      }
+    }
+
+    .badge-pill {
+      display: inline-block;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+      border: 1px solid #bfdbfe;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.5rem;
+      line-height: 1.25;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.75rem;
+      line-height: 1.3;
+    }
+
+    p {
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 48px;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover, .btn-primary:focus {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover, .btn-accent:focus {
+      background-color: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover, .btn-secondary:focus {
+      background-color: #cbd5e1;
+    }
+
+    .btn-small {
+      min-height: 40px;
+      padding: 0.45rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Start Screen */
+    .start-box {
+      text-align: center;
+      padding: 1rem 0;
+    }
+
+    .start-invitation {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0.75rem auto 1.75rem;
+    }
+
+    .start-meta {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1.75rem;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    /* Map Screen */
+    .progress-bar-container {
+      width: 100%;
+      height: 10px;
+      background-color: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.75rem 0 1.5rem;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background-color: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .route-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      position: relative;
+    }
+
+    .station-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      background-color: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .station-card.completed {
+      border-color: var(--success-border);
+      background-color: #f8fafc;
+    }
+
+    .station-card.current {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+
+    .station-card.locked {
+      opacity: 0.65;
+      background-color: #f1f5f9;
+    }
+
+    .station-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .station-number {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .station-card.completed .station-number {
+      color: var(--success-text);
+    }
+
+    .station-status {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .status-done {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-active {
+      background-color: var(--accent-light);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent);
+    }
+
+    .status-locked {
+      background-color: #e2e8f0;
+      color: var(--text-muted);
+    }
+
+    .station-teaser {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Challenge Screen */
+    .challenge-teaser-box {
+      background-color: var(--accent-light);
+      border-left: 4px solid var(--accent);
+      padding: 0.85rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 1.25rem;
+      font-style: italic;
+      color: var(--text);
+    }
+
+    .challenge-prompt {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      color: var(--text);
+    }
+
+    .instruction-hint {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    /* Single Choice & Multiple Choice */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background-color: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      font-size: 0.98rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      min-height: 52px;
+      line-height: 1.45;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled), .option-btn:focus:not(:disabled) {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+
+    .option-btn.correct-choice {
+      border-color: var(--success-border);
+      background-color: var(--success-bg);
+    }
+
+    .option-btn.wrong-choice {
+      border-color: var(--error-border);
+      background-color: var(--error-bg);
+    }
+
+    .option-marker {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background-color: #e2e8f0;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .option-btn.selected .option-marker {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .option-btn.correct-choice .option-marker {
+      background-color: var(--success-border);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong-choice .option-marker {
+      background-color: var(--error-border);
+      color: #ffffff;
+    }
+
+    /* Sorting Activity (Tap item -> Tap category) */
+    .sort-pool {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      background-color: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    .sort-item-btn {
+      width: 100%;
+      text-align: left;
+      background-color: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      font-size: 0.95rem;
+      color: var(--text);
+      cursor: pointer;
+      min-height: 48px;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .sort-item-btn.active-item {
+      border-color: var(--accent);
+      background-color: var(--accent-light);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
+    }
+
+    .sort-categories {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .sort-categories {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .category-box {
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      background-color: var(--primary-light);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      min-height: 150px;
+    }
+
+    .category-header-btn {
+      width: 100%;
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+      text-align: center;
+    }
+
+    .category-header-btn:hover:not(:disabled) {
+      background-color: var(--primary-dark);
+    }
+
+    .category-header-btn.ready-target {
+      background-color: var(--accent);
+      animation: pulseBorder 1.4s infinite;
+    }
+
+    @keyframes pulseBorder {
+      0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.5); }
+      70% { box-shadow: 0 0 0 6px rgba(217, 119, 6, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+    }
+
+    .placed-item {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .placed-item.correct-placed {
+      border-color: var(--success-border);
+      background-color: var(--success-bg);
+    }
+
+    .placed-item.wrong-placed {
+      border-color: var(--error-border);
+      background-color: var(--error-bg);
+    }
+
+    .remove-placed-btn {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 6px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 32px;
+      flex-shrink: 0;
+    }
+
+    /* Feedback & Revelation Boxes */
+    .feedback-panel {
+      margin-top: 1.25rem;
+      border-radius: 10px;
+      padding: 1.15rem;
+      border: 2px solid var(--border);
+    }
+
+    .feedback-panel.is-correct {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .feedback-panel.is-incorrect {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .feedback-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .feedback-list li {
+      padding: 0.55rem 0.75rem;
+      background-color: rgba(255, 255, 255, 0.8);
+      border-radius: 6px;
+      border-left: 3px solid var(--primary);
+    }
+
+    .revelation-panel {
+      margin-top: 1.5rem;
+      background-color: var(--primary-light);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+    }
+
+    .revelation-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .revelation-text {
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Synthesis Screen */
+    .final-score-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .final-score-value {
+      font-size: 2.75rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 0.35rem 0;
+      color: #fde68a;
+    }
+
+    .synthesis-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .synthesis-item {
+      background-color: var(--bg);
+      border-left: 4px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 0 10px 10px 0;
+      padding: 1rem 1.15rem;
+      font-size: 0.98rem;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <header>
+      <div class="header-inner">
+        <div class="header-title-group">
+          <span class="header-subtitle">Tema: Introducere în evaluare</span>
+          <span class="header-title">Ce e evaluarea</span>
+        </div>
+        <div class="header-controls">
+          <span class="score-badge" id="headerScore">Punctaj: 0 / 100</span>
+          <button type="button" class="btn-reset" id="btnShowReset">Reluare de la început</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="reset-confirm-bar" id="resetConfirmBar" role="region" aria-label="Confirmare resetare">
+      <div class="reset-confirm-inner">
+        <span><strong>Dorești să reiei jocul de la început?</strong> Progresul și punctajul curent vor fi șterse.</span>
+        <div class="reset-confirm-actions">
+          <button type="button" class="btn btn-accent btn-small" id="btnConfirmReset">Da, reia jocul</button>
+          <button type="button" class="btn btn-secondary btn-small" id="btnCancelReset">Anulează</button>
+        </div>
+      </div>
+    </div>
+
+    <main id="appMain"></main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         1. CONȚINUTUL JOCULUI (EXACT DIN FIȘA VERIFICATĂ)
+         ========================================================= */
+      var GAME_DATA = {
+        theme: "Introducere în evaluare",
+        objective: "să diferențieze tipurile de evaluare și caracteristicile lor",
+        title: "Ce e evaluarea",
+        invitation: "Explorează cele 5 stații ale traseului, formulează ipoteze și descoperă cum funcționează evaluarea înainte de seminar.",
+        challenges: [
+          {
+            id: 1,
+            type: "ALEGERE",
+            teaser: "Ce legătură are gustatul supei de către bucătar cu modul în care un profesor îți urmărește progresul la seminar?",
+            prompt: "În prezentarea seminarului apare o metaforă sugestivă: „Când bucătarul gustă supa, este evaluare formativă, când oaspetele gustă supa este evaluare sumativă.” Pornind de la această imagine, ce urmărește evaluarea formativă/continuă pe parcursul activităților de învățare?",
+            options: [
+              {
+                id: "A",
+                text: "Măsoară gradul de atingere a obiectivelor la finalul programului și certifică rezultatele globale.",
+                correct: false,
+                feedback: "Măsurarea gradului de atingere a obiectivelor la final și certificarea rezultatelor globale definesc evaluarea sumativă/finală."
+              },
+              {
+                id: "B",
+                text: "Adaptează activitățile, oferă feedback imediat și ajută la depășirea dificultăților pe parcurs.",
+                correct: true,
+                feedback: "Exact! Evaluarea formativă/continuă însoțește procesul educațional pe parcurs, oferind feedback continuu pentru a stimula progresul și a corecta prompt dificultățile de învățare."
+              },
+              {
+                id: "C",
+                text: "Stabilește premisele cognitive și aptitudinale la începutul unui program educațional.",
+                correct: false,
+                feedback: "Stabilirea premiselor cognitive și aptitudinale la debutul unui program este rolul evaluării inițiale (diagnostice)."
+              }
+            ],
+            revelationTitle: "Evaluarea formativă (continuă), evaluarea inițială (diagnostică) și evaluarea sumativă (finală)",
+            revelationText: "Ai descoperit evaluarea formativă (continuă) în opoziție cu evaluarea inițială (diagnostică) și evaluarea sumativă (finală). Evaluarea formativă se realizează pe parcursul procesului educativ pentru a identifica și corecta prompt dificultățile de învățare, fiind un proces de ghidaj, nu un verdict. Spre deosebire de ea, evaluarea inițială stabilește nivelul de pregătire la începutul unui program, iar cea sumativă face bilanțul rezultatelor la final."
+          },
+          {
+            id: 2,
+            type: "SORTARE",
+            teaser: "Cu cine te concurezi de fapt atunci când evaluarea este centrată pe obiective, nu pe media grupei?",
+            prompt: "Modul în care ne raportăm performanța definește filosofia evaluării și impactul său asupra motivației și învățării. Sortează cele 6 caracteristici de mai jos în funcție de cele două tipuri de evaluare:",
+            categories: [
+              { id: "normativa", name: "Evaluarea normativă (raportare la grup)" },
+              { id: "criteriala", name: "Evaluarea criterială (raportare la obiective)" }
+            ],
+            items: [
+              {
+                id: "i1",
+                text: "Are ca referențial o normă statistică (media grupului)",
+                correctCategory: "normativa",
+                feedback: "„Are ca referențial o normă statistică (media grupului)”: Aparține evaluării normative, spre deosebire de evaluarea criterială care se raportează la obiective educaționale prestabilite."
+              },
+              {
+                id: "i2",
+                text: "Are ca referențial obiectivele educaționale stabilite (standard minim acceptat)",
+                correctCategory: "criteriala",
+                feedback: "„Are ca referențial obiectivele educaționale stabilite (standard minim acceptat)”: Caracterizează evaluarea criterială, spre deosebire de raportarea la media grupului din evaluarea normativă."
+              },
+              {
+                id: "i3",
+                text: "Are ca scop ierarhizarea, clasificarea și selecția",
+                correctCategory: "normativa",
+                feedback: "„Are ca scop ierarhizarea, clasificarea și selecția”: Definește evaluarea normativă, în timp ce evaluarea criterială urmărește măsurarea atingerii standardelor."
+              },
+              {
+                id: "i4",
+                text: "Are ca scop măsurarea atingerii standardelor prestabilite",
+                correctCategory: "criteriala",
+                feedback: "„Are ca scop măsurarea atingerii standardelor prestabilite”: Este scopul evaluării criteriale (prin obiective), nu al selecției ierarhice din evaluarea normativă."
+              },
+              {
+                id: "i5",
+                text: "Este stresantă, contribuie la etichetare și ignoră procesul de învățare",
+                correctCategory: "normativa",
+                feedback: "„Este stresantă, contribuie la etichetare și ignoră procesul de învățare”: Reprezintă dezavantajele și efectele evaluării normative, nu ale celei criteriale."
+              },
+              {
+                id: "i6",
+                text: "Compară elevul cu sine însuși, nu cu grupul",
+                correctCategory: "criteriala",
+                feedback: "„Compară elevul cu sine însuși, nu cu grupul”: Exprimă esența evaluării criteriale, în contrast cu raportarea la performanța altor elevi din evaluarea normativă."
+              }
+            ],
+            revelationTitle: "Evaluarea normativă și evaluarea criterială (prin obiective)",
+            revelationText: "Ai diferențiat evaluarea normativă de evaluarea criterială (prin obiective). Evaluarea normativă compară performanța unui elev cu o normă statistică (media grupului), având ca scop ierarhizarea și selecția, dar ignorând procesul de învățare. În schimb, evaluarea criterială raportează rezultatele la obiectivele educaționale stabilite (standardul minim acceptat), astfel încât elevul este comparat cu sine însuși, nu cu grupul."
+          },
+          {
+            id: 3,
+            type: "SELECTIE_MULTIPLA",
+            teaser: "Ce se întâmplă în mintea ta atunci când devii din obiect al evaluării chiar subiectul ei?",
+            prompt: "În cadrul evaluării formatoare / conștientizate, autoevaluarea este piatra de temelie pentru „Assessment AS Learning” și transformă studentul din obiect în subiect al evaluării. Care dintre următoarele afirmații reprezintă oportunități (avantaje) reale ale autoevaluării? (Selectează 3 variante corecte)",
+            options: [
+              {
+                id: "A",
+                text: "Dezvoltă un locus intern al controlului, prin conștientizarea faptului că succesul depinde de efort, nu de factori externi.",
+                correct: true,
+                feedback: "Exact! Autoevaluarea dezvoltă un locus intern al controlului, ajutând studentul să înțeleagă că succesul depinde de propriul efort."
+              },
+              {
+                id: "B",
+                text: "Apare spontan la orice student, fără a necesita formare, ghidare, criterii sau rubrici.",
+                correct: false,
+                feedback: "Una dintre provocările autoevaluării este tocmai faptul că nu apare spontan, ci necesită formare, ghidare, criterii și rubrici."
+              },
+              {
+                id: "C",
+                text: "Reduce dependența de profesor, învățând studentul să analizeze singur ce a făcut bine și ce trebuie îmbunătățit.",
+                correct: true,
+                feedback: "Corect! Autoevaluarea este direct legată de procesele de învățare autoreglată și reduce dependența de cadrul didactic."
+              },
+              {
+                id: "D",
+                text: "Elimină complet subiectivitatea, deoarece studenții cu rezultate slabe tind să se subevalueze, iar cei cu rezultate bune să se supraevalueze.",
+                correct: false,
+                feedback: "Există un risc de subiectivitate invers față de cel descris: tendința este de supraestimare la rezultate slabe și de subestimare la rezultate bune."
+              },
+              {
+                id: "E",
+                text: "Crește autoeficacitatea, studenții devenind mai încrezători, mai responsabili și mai reflexivi asupra strategiilor și greșelilor.",
+                correct: true,
+                feedback: "Adevărat! Autoevaluarea crește autoeficacitatea, îmbunătățește calitatea învățării și promovează reflecția asupra strategiilor, greșelilor și progresului."
+              }
+            ],
+            revelationTitle: "Evaluarea formatoare / conștientizată (Potolea & Manolescu, 2005) și autoevaluarea",
+            revelationText: "Ai explorat evaluarea formatoare / conștientizată (Potolea & Manolescu, 2005) și autoevaluarea. Evaluarea formatoare este un demers pedagogic activ care sprijină autonomia elevului, iar autoevaluarea îi permite studentului să își monitorizeze progresul și să își ajusteze strategiile. Deși oferă oportunități majore (învățare autoreglată, locus intern al controlului, autoeficacitate), ea implică și provocări precum riscul de subiectivitate, anxietatea, factorii afectivi și nevoia de ghidare prin criterii și rubrici."
+          },
+          {
+            id: 4,
+            type: "SELECTIE_MULTIPLA",
+            teaser: "De ce actul de a evalua munca unui coleg îți clarifică, paradoxal, propriile cunoștințe?",
+            prompt: "Evaluarea colegială (peer assessment) este prezentată în seminar ca un mecanism de învățare socială. Care dintre următoarele afirmații descriu corect oportunitățile și provocările acestui tip de evaluare? (Selectează 3 variante corecte)",
+            options: [
+              {
+                id: "A",
+                text: "Funcționează ca o „învățare prin predare”, deoarece evaluând pe alții, studenții își clarifică propriile cunoștințe.",
+                correct: true,
+                feedback: "Corect! Evaluarea colegială sprijină învățarea prin predare și îi face pe studenți mai atenți la calitatea propriei munci."
+              },
+              {
+                id: "B",
+                text: "Garantează obiectivitatea totală, nefiind niciodată influențată de relațiile personale dintre colegi.",
+                correct: false,
+                feedback: "O provocare importantă a evaluării colegiale este chiar faptul că poate fi influențată de relații personale, existând riscul unui feedback prea indulgent sau prea critic."
+              },
+              {
+                id: "C",
+                text: "Oferă feedback multiplicat din multiple perspective și dezvoltă spiritul critic prin comparație cu criterii clare.",
+                correct: true,
+                feedback: "Exact! Studenții beneficiază de multiple perspective, adesea mai detaliate și explicative, și își dezvoltă discernământul academic."
+              },
+              {
+                id: "D",
+                text: "Funcționează eficient fără monitorizarea profesorului, chiar și atunci când este legată direct de notare.",
+                correct: false,
+                feedback: "Evaluarea colegială necesită management atent, criterii clare și monitorizare din partea profesorului, altfel poate deveni superficială sau poate genera nemulțumiri legate de notare."
+              },
+              {
+                id: "E",
+                text: "Îmbunătățește comunicarea prin justificarea deciziilor, dar poate genera risc de conflicte sau neîncredere în competențele colegilor.",
+                correct: true,
+                feedback: "Adevărat! Această formă de evaluare îmbină beneficii precum colaborarea, comunicarea argumentată și reducerea presiunii pe profesor cu riscuri precum conflictele sau perceperea feedback-ului colegilor ca nevalid."
+              }
+            ],
+            revelationTitle: "Evaluarea colegială (peer assessment)",
+            revelationText: "Ai descoperit evaluarea colegială (peer assessment) ca mecanism de învățare socială. Prin evaluarea muncii colegilor, studenții își dezvoltă discernământul academic, spiritul critic, colaborarea și abilitățile de argumentare. Pentru a evita superficialitatea, subiectivismul relațional sau conflictele legate de notare, evaluarea colegială are nevoie de criterii clare și de management atent din partea cadrului didactic."
+          },
+          {
+            id: 5,
+            type: "ALEGERE",
+            teaser: "Cum fuzionează sala de seminar cu lumea reală într-o singură sarcină de evaluare?",
+            prompt: "În evoluția abordărilor moderne, centrul de greutate al evaluării s-a mutat de la profesor la student, de la notă la progres și din clasă în lumea reală. Ce definește evaluarea autentică și care sunt cei trei piloni ai săi?",
+            options: [
+              {
+                id: "A",
+                text: "Este fotografia de final a performanței, realizată exclusiv de profesor pentru clasificare, ierarhizare și raportare (Ranking and reporting).",
+                correct: false,
+                feedback: "Această descriere aparține Evaluării ÎNVĂȚĂRII (Assessment OF Learning), viziunea tradițională sumativă."
+              },
+              {
+                id: "B",
+                text: "Solicită rezolvarea unor probleme relevante și contextualizate, replicând sarcinile profesioniștilor prin realism, contextualizare și problematizare.",
+                correct: true,
+                feedback: "Exact! Evaluarea autentică este punctul culminant unde învățarea, aplicarea și evaluarea fuzionează prin realism, contextualizare și problematizare (de exemplu: studii de caz, simulări/joc de rol, proiecte în parteneriat cu comunitatea, proiecte digitale sau scrierea pentru un public real)."
+              },
+              {
+                id: "C",
+                text: "Este un proces realizat de cursant prin reflecție continuă, axat exclusiv pe gândirea despre propriile procese de gândire (metacogniție).",
+                correct: false,
+                feedback: "Aceasta definește Evaluarea CA învățare (Assessment AS Learning), în care accentul cade pe autoevaluare și metacogniție."
+              }
+            ],
+            revelationTitle: "Evaluarea autentică și cele trei abordări ale evaluării",
+            revelationText: "Ai descoperit evaluarea autentică și legătura sa cu cele trei abordări ale evaluării (OF Learning, FOR Learning și AS Learning). Evaluarea autentică solicită studenților să rezolve probleme relevante prin trei dimensiuni: realism (legarea cunoștințelor de viața de zi cu zi și de muncă), contextualizare (aplicarea în situații specifice, analitice și reflexive) și problematizare (rezolvarea unei probleme concrete sau satisfacerea unei nevoi). Astfel, evaluarea devine un motor al învățării continue care conectează profesorul, studentul, sinele, colegii și lumea reală."
+          }
+        ],
+        synthesis: [
+          "Evaluarea este o călătorie, nu un act izolat: Alături de predare și învățare, evaluarea funcționează ca un mecanism de feedback și se manifestă prin tipuri complementare: inițială (diagnostică), formativă (continuă), sumativă (finală), normativă (raportare la grupul statistic), criterială (raportare la obiective) și formatoare/conștientizată.",
+          "Studentul devine agent activ al propriei evaluări: Evoluția de la Evaluarea ÎNVĂȚĂRII (OF Learning) la Evaluarea PENTRU învățare (FOR Learning) și Evaluarea CA învățare (AS Learning) valorifică autoevaluarea (pentru autoreglare, locus intern al controlului și metacogniție) și evaluarea colegială / peer assessment (ca mecanism de învățare socială și învățare prin predare).",
+          "Evaluarea conectează clasa cu lumea reală: Prin evaluarea autentică — bazată pe realism, contextualizare și problematizare (studii de caz, simulări/joc de rol, proiecte în comunitate, proiecte digitale, scriere pentru un public real) — evaluarea devine un motor al învățării continue, mutând centrul de greutate de la notă la progres."
+        ]
+      };
+
+      /* =========================================================
+         2. INTEGRARE SCORM 1.2 (FĂRĂ ERORI DACĂ LIPSEȘTE API)
+         ========================================================= */
+      var scormAPI = null;
+      var scormInitialized = false;
+      var scormFinished = false;
+
+      function findSCORMAPI(win) {
+        var attempts = 0;
+        while (win && !win.API && win.parent && win.parent !== win && attempts < 10) {
+          attempts++;
+          win = win.parent;
+        }
+        return (win && win.API) ? win.API : null;
+      }
+
+      function initSCORM() {
+        try {
+          scormAPI = findSCORMAPI(window);
+          if (!scormAPI && window.opener) {
+            scormAPI = findSCORMAPI(window.opener);
+          }
+          if (scormAPI) {
+            var res = scormAPI.LMSInitialize("");
+            if (res === "true" || res === true) {
+              scormInitialized = true;
+              var currentStatus = scormAPI.LMSGetValue("cmi.core.lesson_status");
+              if (currentStatus !== "completed" && currentStatus !== "passed") {
+                scormAPI.LMSSetValue("cmi.core.lesson_status", "incomplete");
+                scormAPI.LMSCommit("");
+              }
+            }
+          }
+        } catch (e) {
+          /* Rulează silențios fără SCORM */
+        }
+      }
+
+      function reportSCORMCompletion(finalScore) {
+        try {
+          if (scormAPI && scormInitialized && !scormFinished) {
+            scormAPI.LMSSetValue("cmi.core.score.min", "0");
+            scormAPI.LMSSetValue("cmi.core.score.max", "100");
+            scormAPI.LMSSetValue("cmi.core.score.raw", String(finalScore));
+            scormAPI.LMSSetValue("cmi.core.lesson_status", "completed");
+            scormAPI.LMSCommit("");
+          }
+        } catch (e) {
+          /* Ignoră erorile SCORM */
+        }
+      }
+
+      function finishSCORM() {
+        try {
+          if (scormAPI && scormInitialized && !scormFinished) {
+            scormAPI.LMSCommit("");
+            scormAPI.LMSFinish("");
+            scormFinished = true;
+          }
+        } catch (e) {
+          /* Ignoră erorile SCORM */
+        }
+      }
+
+      window.addEventListener("beforeunload", finishSCORM);
+      window.addEventListener("unload", finishSCORM);
+
+      /* =========================================================
+         3. STAREA APLICAȚIEI ȘI PERSISTENȚA ÎN LOCALSTORAGE
+         ========================================================= */
+      var STORAGE_KEY = "joc_introductiv_ce_e_evaluarea_v1";
+
+      function getDefaultState() {
+        return {
+          screen: "start", // "start" | "map" | "challenge" | "synthesis"
+          activeChallengeIndex: 0,
+          completed: [false, false, false, false, false],
+          attempts: [0, 0, 0, 0, 0],
+          scores: [0, 0, 0, 0, 0],
+          // Stări temporare per provocare
+          singleChoiceSelected: null,
+          multiChoiceSelected: [],
+          sortPlacements: {}, // { itemId: categoryId }
+          sortSelectedItem: null,
+          lastFeedback: null, // { isCorrect: bool, messages: [] }
+          solvedCurrent: false
+        };
+      }
+
+      var state = getDefaultState();
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.completed) && parsed.completed.length === 5) {
+              state = Object.assign(getDefaultState(), parsed);
+            }
+          }
+        } catch (e) {
+          state = getDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          /* Ignoră dacă localStorage nu este disponibil */
+        }
+      }
+
+      function computeTotalScore() {
+        var sum = 0;
+        for (var i = 0; i < state.scores.length; i++) {
+          sum += state.scores[i];
+        }
+        return Math.round(sum / 5);
+      }
+
+      function getPointsForAttempt(attemptNumber) {
+        if (attemptNumber === 1) return 100;
+        if (attemptNumber === 2) return 60;
+        return 30;
+      }
+
+      function updateHeaderScore() {
+        var el = document.getElementById("headerScore");
+        if (el) {
+          el.textContent = "Punctaj: " + computeTotalScore() + " / 100";
+        }
+      }
+
+      /* =========================================================
+         4. RANDARE INTERFAȚĂ (ECRANE ȘI INTERACȚIUNI)
+         ========================================================= */
+      var mainEl = document.getElementById("appMain");
+
+      function render() {
+        updateHeaderScore();
+        saveState();
+
+        if (state.screen === "start") {
+          renderStart();
+        } else if (state.screen === "map") {
+          renderMap();
+        } else if (state.screen === "challenge") {
+          renderChallenge();
+        } else if (state.screen === "synthesis") {
+          renderSynthesis();
+        }
+      }
+
+      function renderStart() {
+        var hasProgress = state.completed.some(function (c) { return c; }) || state.screen !== "start";
+        mainEl.innerHTML =
+          '<section class="card start-box">' +
+            '<span class="badge-pill">Joc educațional introductiv • 10–15 minute</span>' +
+            '<h1>' + escapeHTML(GAME_DATA.title) + '</h1>' +
+            '<p style="font-weight: 700; color: var(--primary); margin-bottom: 0.25rem;">Tema: ' + escapeHTML(GAME_DATA.theme) + '</p>' +
+            '<p class="start-invitation">' + escapeHTML(GAME_DATA.invitation) + '</p>' +
+            '<div class="start-meta">' +
+              '<strong>Obiectivul de învățare:</strong> ' + escapeHTML(GAME_DATA.objective) + '<br>' +
+              '<strong>Cum funcționează:</strong> Parcurgi cele 5 stații în ordine. La fiecare provocare formulezi o ipoteză, primești explicații pentru fiecare variantă și descoperi conceptul-cheie.' +
+            '</div>' +
+            '<button type="button" class="btn btn-primary" id="btnStartGame">' +
+              (hasProgress ? 'Continuă traseul' : 'Pornește în traseu') +
+            '</button>' +
+          '</section>';
+
+        document.getElementById("btnStartGame").addEventListener("click", function () {
+          state.screen = "map";
+          render();
+        });
+      }
+
+      function renderMap() {
+        var completedCount = state.completed.filter(Boolean).length;
+        var percent = Math.round((completedCount / 5) * 100);
+        var allDone = completedCount === 5;
+
+        var html =
+          '<section class="card">' +
+            '<span class="badge-pill">Harta traseului • ' + completedCount + ' din 5 stații parcurse</span>' +
+            '<h2>Alege următoarea stație</h2>' +
+            '<p style="color: var(--text-muted); margin-bottom: 0.5rem;">Stațiile se parcurg în ordine. Fiecărei stații îi corespunde o întrebare-teaser.</p>' +
+            '<div class="progress-bar-container" aria-label="Progres traseu">' +
+              '<div class="progress-bar-fill" style="width: ' + percent + '%;"></div>' +
+            '</div>' +
+            '<div class="route-list">';
+
+        GAME_DATA.challenges.forEach(function (ch, idx) {
+          var isDone = state.completed[idx];
+          var isUnlocked = idx === 0 || state.completed[idx - 1];
+          var isCurrent = isUnlocked && !isDone;
+
+          var cardClass = "station-card";
+          var statusHtml = "";
+          var actionHtml = "";
+
+          if (isDone) {
+            cardClass += " completed";
+            statusHtml = '<span class="station-status status-done">Parcursă • ' + state.scores[idx] + ' pct</span>';
+            actionHtml = '<button type="button" class="btn btn-secondary btn-small" data-open-station="' + idx + '">Revizuiește stația</button>';
+          } else if (isCurrent) {
+            cardClass += " current";
+            statusHtml = '<span class="station-status status-active">Stația curentă</span>';
+            actionHtml = '<button type="button" class="btn btn-primary btn-small" data-open-station="' + idx + '">Intră în stație</button>';
+          } else {
+            cardClass += " locked";
+            statusHtml = '<span class="station-status status-locked">Blocat (parcurge stația anterioară)</span>';
+          }
+
+          html +=
+            '<article class="' + cardClass + '">' +
+              '<div class="station-top">' +
+                '<span class="station-number">Stația ' + (idx + 1) + '</span>' +
+                statusHtml +
+              '</div>' +
+              '<div class="station-teaser">' + escapeHTML(ch.teaser) + '</div>' +
+              (actionHtml ? '<div>' + actionHtml + '</div>' : '') +
+            '</article>';
+        });
+
+        html += '</div>';
+
+        if (allDone) {
+          html +=
+            '<div style="margin-top: 1.5rem; text-align: center;">' +
+              '<button type="button" class="btn btn-accent btn-block" id="btnGoSynthesis">Vezi Sinteza și Punctajul Final</button>' +
+            '</div>';
+        }
+
+        html += '</section>';
+        mainEl.innerHTML = html;
+
+        var stationButtons = mainEl.querySelectorAll("[data-open-station]");
+        stationButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var idx = parseInt(btn.getAttribute("data-open-station"), 10);
+            openChallenge(idx);
+          });
+        });
+
+        var synBtn = document.getElementById("btnGoSynthesis");
+        if (synBtn) {
+          synBtn.addEventListener("click", function () {
+            state.screen = "synthesis";
+            reportSCORMCompletion(computeTotalScore());
+            render();
+          });
+        }
+      }
+
+      function openChallenge(idx) {
+        state.activeChallengeIndex = idx;
+        state.screen = "challenge";
+        state.singleChoiceSelected = null;
+        state.multiChoiceSelected = [];
+        state.sortPlacements = {};
+        state.sortSelectedItem = null;
+        state.lastFeedback = null;
+        state.solvedCurrent = state.completed[idx];
+
+        if (state.completed[idx]) {
+          var ch = GAME_DATA.challenges[idx];
+          if (ch.type === "SORTARE") {
+            ch.items.forEach(function (it) {
+              state.sortPlacements[it.id] = it.correctCategory;
+            });
+          } else if (ch.type === "ALEGERE") {
+            ch.options.forEach(function (opt) {
+              if (opt.correct) state.singleChoiceSelected = opt.id;
+            });
+          } else if (ch.type === "SELECTIE_MULTIPLA") {
+            state.multiChoiceSelected = ch.options.filter(function (o) { return o.correct; }).map(function (o) { return o.id; });
+          }
+        }
+        render();
+      }
+
+      function renderChallenge() {
+        var idx = state.activeChallengeIndex;
+        var ch = GAME_DATA.challenges[idx];
+
+        var html =
+          '<section class="card">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">' +
+              '<span class="badge-pill" style="margin-bottom:0;">Stația ' + (idx + 1) + ' din 5 • ' + escapeHTML(ch.type.replace("_", " ")) + '</span>' +
+              '<button type="button" class="btn btn-secondary btn-small" id="btnBackToMapTop">Înapoi la hartă</button>' +
+            '</div>' +
+            '<div class="challenge-teaser-box">' + escapeHTML(ch.teaser) + '</div>' +
+            '<p class="challenge-prompt">' + escapeHTML(ch.prompt) + '</p>';
+
+        if (ch.type === "ALEGERE") {
+          html += renderSingleChoiceBody(ch);
+        } else if (ch.type === "SELECTIE_MULTIPLA") {
+          html += renderMultiChoiceBody(ch);
+        } else if (ch.type === "SORTARE") {
+          html += renderSortBody(ch);
+        }
+
+        if (state.lastFeedback) {
+          var fbClass = state.lastFeedback.isCorrect ? "feedback-panel is-correct" : "feedback-panel is-incorrect";
+          var fbHeading = state.lastFeedback.isCorrect
+            ? "Răspuns corect! (" + state.scores[idx] + " puncte obținute)"
+            : "Ipoteză incompletă sau incorectă — analizează explicațiile și încearcă din nou:";
+
+          html +=
+            '<div class="' + fbClass + '" role="status">' +
+              '<div class="feedback-title">' + fbHeading + '</div>' +
+              '<ul class="feedback-list">';
+
+          state.lastFeedback.messages.forEach(function (msg) {
+            html += '<li>' + escapeHTML(msg) + '</li>';
+          });
+
+          html += '</ul></div>';
+        }
+
+        if (state.solvedCurrent) {
+          var nextBtnText = (idx < 4) ? "Întoarcere la hartă (continuă spre Stația " + (idx + 2) + ")" : "Întoarcere la hartă";
+          html +=
+            '<div class="revelation-panel">' +
+              '<div class="revelation-label">Conceptul descoperit</div>' +
+              '<h2>' + escapeHTML(ch.revelationTitle) + '</h2>' +
+              '<p class="revelation-text">' + escapeHTML(ch.revelationText) + '</p>' +
+              '<div class="action-row">' +
+                '<button type="button" class="btn btn-primary" id="btnReturnMapSolved">' + nextBtnText + '</button>' +
+                (idx === 4 ? '<button type="button" class="btn btn-accent" id="btnFinishDirect">Vezi Sinteza finală</button>' : '') +
+              '</div>' +
+            '</div>';
+        }
+
+        html += '</section>';
+        mainEl.innerHTML = html;
+
+        document.getElementById("btnBackToMapTop").addEventListener("click", function () {
+          state.screen = "map";
+          render();
+        });
+
+        var btnReturnSolved = document.getElementById("btnReturnMapSolved");
+        if (btnReturnSolved) {
+          btnReturnSolved.addEventListener("click", function () {
+            state.screen = "map";
+            render();
+          });
+        }
+
+        var btnFinishDirect = document.getElementById("btnFinishDirect");
+        if (btnFinishDirect) {
+          btnFinishDirect.addEventListener("click", function () {
+            state.screen = "synthesis";
+            reportSCORMCompletion(computeTotalScore());
+            render();
+          });
+        }
+
+        bindChallengeEvents(ch, idx);
+      }
+
+      /* --- Tip 1: ALEGERE --- */
+      function renderSingleChoiceBody(ch) {
+        var html = '<p class="instruction-hint">Atinge varianta pe care o consideri corectă:</p><div class="options-list">';
+        ch.options.forEach(function (opt) {
+          var cls = "option-btn";
+          if (state.singleChoiceSelected === opt.id) {
+            cls += state.solvedCurrent ? " correct-choice" : (state.lastFeedback && !state.lastFeedback.isCorrect ? " wrong-choice" : " selected");
+          }
+          html +=
+            '<button type="button" class="' + cls + '" data-choice="' + opt.id + '"' + (state.solvedCurrent ? ' disabled' : '') + '>' +
+              '<span class="option-marker">' + opt.id + '</span>' +
+              '<span>' + escapeHTML(opt.text) + '</span>' +
+            '</button>';
+        });
+        html += '</div>';
+        return html;
+      }
+
+      /* --- Tip 2: SELECȚIE MULTIPLĂ --- */
+      function renderMultiChoiceBody(ch) {
+        var html = '<p class="instruction-hint">Bifează variantele corecte (3 variante), apoi apasă butonul de verificare:</p><div class="options-list">';
+        ch.options.forEach(function (opt) {
+          var isSelected = state.multiChoiceSelected.indexOf(opt.id) !== -1;
+          var cls = "option-btn";
+          if (isSelected) {
+            if (state.solvedCurrent) {
+              cls += " correct-choice";
+            } else {
+              cls += " selected";
+            }
+          }
+          var checkSymbol = isSelected ? "✓" : opt.id;
+          html +=
+            '<button type="button" class="' + cls + '" data-multichoice="' + opt.id + '"' + (state.solvedCurrent ? ' disabled' : '') + '>' +
+              '<span class="option-marker">' + checkSymbol + '</span>' +
+              '<span>' + escapeHTML(opt.text) + '</span>' +
+            '</button>';
+        });
+        html += '</div>';
+
+        if (!state.solvedCurrent) {
+          var disabledAttr = state.multiChoiceSelected.length === 0 ? " disabled style='opacity:0.5; cursor:not-allowed;'" : "";
+          html += '<button type="button" class="btn btn-primary" id="btnVerifyMulti"' + disabledAttr + '>Verifică răspunsul (' + state.multiChoiceSelected.length + ' selectate)</button>';
+        }
+        return html;
+      }
+
+      /* --- Tip 3: SORTARE (atinge element -> atinge categoria) --- */
+      function renderSortBody(ch) {
+        var unplacedItems = ch.items.filter(function (it) {
+          return !state.sortPlacements[it.id];
+        });
+
+        var html = '<p class="instruction-hint">Pasul 1: Atinge o caracteristică din listă. Pasul 2: Atinge butonul categoriei în care o așezi.</p>';
+
+        if (unplacedItems.length > 0) {
+          html += '<div class="sort-pool">';
+          unplacedItems.forEach(function (it) {
+            var isActive = state.sortSelectedItem === it.id;
+            html +=
+              '<button type="button" class="sort-item-btn' + (isActive ? ' active-item' : '') + '" data-sort-item="' + it.id + '">' +
+                escapeHTML(it.text) +
+              '</button>';
+          });
+          html += '</div>';
+        }
+
+        html += '<div class="sort-categories">';
+        ch.categories.forEach(function (cat) {
+          var readyClass = (state.sortSelectedItem && !state.solvedCurrent) ? " ready-target" : "";
+          html +=
+            '<div class="category-box">' +
+              '<button type="button" class="category-header-btn' + readyClass + '" data-sort-cat="' + cat.id + '"' + (state.solvedCurrent ? ' disabled' : '') + '>' +
+                escapeHTML(cat.name) + (state.sortSelectedItem && !state.solvedCurrent ? ' (Așază aici)' : '') +
+              '</button>';
+
+          ch.items.forEach(function (it) {
+            if (state.sortPlacements[it.id] === cat.id) {
+              var itemStateClass = "placed-item";
+              if (state.lastFeedback) {
+                itemStateClass += (it.correctCategory === cat.id) ? " correct-placed" : " wrong-placed";
+              }
+              html +=
+                '<div class="' + itemStateClass + '">' +
+                  '<span>' + escapeHTML(it.text) + '</span>' +
+                  (!state.solvedCurrent
+                    ? '<button type="button" class="remove-placed-btn" data-unplace-item="' + it.id + '" aria-label="Scoate elementul">Mută</button>'
+                    : '') +
+                '</div>';
+            }
+          });
+
+          html += '</div>';
+        });
+        html += '</div>';
+
+        if (!state.solvedCurrent) {
+          var allPlaced = unplacedItems.length === 0;
+          var btnStyle = allPlaced ? "" : " disabled style='opacity:0.5; cursor:not-allowed;'";
+          html += '<button type="button" class="btn btn-primary" id="btnVerifySort"' + btnStyle + '>Verifică sortarea (' + (6 - unplacedItems.length) + ' / 6 așezate)</button>';
+        }
+
+        return html;
+      }
+
+      /* --- Legare evenimente per provocare --- */
+      function bindChallengeEvents(ch, idx) {
+        if (state.solvedCurrent) return;
+
+        if (ch.type === "ALEGERE") {
+          var choiceBtns = mainEl.querySelectorAll("[data-choice]");
+          choiceBtns.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var chosenId = btn.getAttribute("data-choice");
+              state.singleChoiceSelected = chosenId;
+              state.attempts[idx] += 1;
+
+              var chosenOpt = ch.options.find(function (o) { return o.id === chosenId; });
+              if (chosenOpt.correct) {
+                state.completed[idx] = true;
+                state.solvedCurrent = true;
+                state.scores[idx] = getPointsForAttempt(state.attempts[idx]);
+                state.lastFeedback = {
+                  isCorrect: true,
+                  messages: [chosenOpt.feedback]
+                };
+              } else {
+                state.lastFeedback = {
+                  isCorrect: false,
+                  messages: [chosenOpt.feedback]
+                };
+              }
+              render();
+            });
+          });
+        } else if (ch.type === "SELECTIE_MULTIPLA") {
+          var multiBtns = mainEl.querySelectorAll("[data-multichoice]");
+          multiBtns.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var id = btn.getAttribute("data-multichoice");
+              var pos = state.multiChoiceSelected.indexOf(id);
+              if (pos === -1) {
+                state.multiChoiceSelected.push(id);
+              } else {
+                state.multiChoiceSelected.splice(pos, 1);
+              }
+              state.lastFeedback = null;
+              render();
+            });
+          });
+
+          var btnVerifyMulti = document.getElementById("btnVerifyMulti");
+          if (btnVerifyMulti) {
+            btnVerifyMulti.addEventListener("click", function () {
+              if (state.multiChoiceSelected.length === 0) return;
+              state.attempts[idx] += 1;
+
+              var correctIds = ch.options.filter(function (o) { return o.correct; }).map(function (o) { return o.id; });
+              var isExactMatch =
+                state.multiChoiceSelected.length === correctIds.length &&
+                state.multiChoiceSelected.every(function (id) { return correctIds.indexOf(id) !== -1; });
+
+              var msgs = [];
+              ch.options.forEach(function (opt) {
+                if (state.multiChoiceSelected.indexOf(opt.id) !== -1) {
+                  msgs.push("Varianta " + opt.id + ": " + opt.feedback);
+                }
+              });
+
+              if (!isExactMatch && state.multiChoiceSelected.length !== correctIds.length) {
+                msgs.unshift("Ai selectat " + state.multiChoiceSelected.length + " variante, dar sunt necesare exact " + correctIds.length + " variante corecte.");
+              }
+
+              if (isExactMatch) {
+                state.completed[idx] = true;
+                state.solvedCurrent = true;
+                state.scores[idx] = getPointsForAttempt(state.attempts[idx]);
+                state.lastFeedback = {
+                  isCorrect: true,
+                  messages: msgs
+                };
+              } else {
+                state.lastFeedback = {
+                  isCorrect: false,
+                  messages: msgs
+                };
+              }
+              render();
+            });
+          }
+        } else if (ch.type === "SORTARE") {
+          var sortItemBtns = mainEl.querySelectorAll("[data-sort-item]");
+          sortItemBtns.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var itemId = btn.getAttribute("data-sort-item");
+              state.sortSelectedItem = (state.sortSelectedItem === itemId) ? null : itemId;
+              render();
+            });
+          });
+
+          var sortCatBtns = mainEl.querySelectorAll("[data-sort-cat]");
+          sortCatBtns.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              if (!state.sortSelectedItem) return;
+              var catId = btn.getAttribute("data-sort-cat");
+              state.sortPlacements[state.sortSelectedItem] = catId;
+              state.sortSelectedItem = null;
+              state.lastFeedback = null;
+              render();
+            });
+          });
+
+          var unplaceBtns = mainEl.querySelectorAll("[data-unplace-item]");
+          unplaceBtns.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var itemId = btn.getAttribute("data-unplace-item");
+              delete state.sortPlacements[itemId];
+              state.lastFeedback = null;
+              render();
+            });
+          });
+
+          var btnVerifySort = document.getElementById("btnVerifySort");
+          if (btnVerifySort) {
+            btnVerifySort.addEventListener("click", function () {
+              if (Object.keys(state.sortPlacements).length < ch.items.length) return;
+              state.attempts[idx] += 1;
+
+              var allCorrect = true;
+              var msgs = [];
+
+              ch.items.forEach(function (it) {
+                var placedCat = state.sortPlacements[it.id];
+                if (placedCat !== it.correctCategory) {
+                  allCorrect = false;
+                }
+                msgs.push(it.feedback);
+              });
+
+              if (allCorrect) {
+                state.completed[idx] = true;
+                state.solvedCurrent = true;
+                state.scores[idx] = getPointsForAttempt(state.attempts[idx]);
+                state.lastFeedback = {
+                  isCorrect: true,
+                  messages: msgs
+                };
+              } else {
+                state.lastFeedback = {
+                  isCorrect: false,
+                  messages: msgs
+                };
+              }
+              render();
+            });
+          }
+        }
+      }
+
+      /* --- Ecranul de Sinteză --- */
+      function renderSynthesis() {
+        var finalScore = computeTotalScore();
+        reportSCORMCompletion(finalScore);
+
+        var html =
+          '<section class="card">' +
+            '<span class="badge-pill">Traseu finalizat • Sinteză</span>' +
+            '<h2>Felicitări! Ai parcurs toate cele 5 stații.</h2>' +
+            '<div class="final-score-card">' +
+              '<div style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em;">Punctaj final</div>' +
+              '<div class="final-score-value">' + finalScore + ' / 100</div>' +
+              '<div style="font-size: 0.9rem; color: #dbeafe;">Media celor 5 provocări • Pregătit(ă) pentru seminar!</div>' +
+            '</div>' +
+            '<h3 style="margin-bottom: 0.85rem; color: var(--primary-dark);">3 idei-cheie cu care rămâi:</h3>' +
+            '<div class="synthesis-list">';
+
+        GAME_DATA.synthesis.forEach(function (idea) {
+          html += '<div class="synthesis-item">' + escapeHTML(idea) + '</div>';
+        });
+
+        html +=
+            '</div>' +
+            '<div class="action-row">' +
+              '<button type="button" class="btn btn-secondary" id="btnBackMapFromSynthesis">Înapoi la hartă</button>' +
+              '<button type="button" class="btn btn-primary" id="btnRestartFromSynthesis">Reia jocul de la început</button>' +
+            '</div>' +
+          '</section>';
+
+        mainEl.innerHTML = html;
+
+        document.getElementById("btnBackMapFromSynthesis").addEventListener("click", function () {
+          state.screen = "map";
+          render();
+        });
+
+        document.getElementById("btnRestartFromSynthesis").addEventListener("click", function () {
+          resetGame();
+        });
+      }
+
+      /* =========================================================
+         5. UTILITARE & RESETARE
+         ========================================================= */
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function resetGame() {
+        state = getDefaultState();
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {
+          /* Ignoră */
+        }
+        document.getElementById("resetConfirmBar").classList.remove("visible");
+        render();
+      }
+
+      document.getElementById("btnShowReset").addEventListener("click", function () {
+        document.getElementById("resetConfirmBar").classList.add("visible");
+      });
+
+      document.getElementById("btnCancelReset").addEventListener("click", function () {
+        document.getElementById("resetConfirmBar").classList.remove("visible");
+      });
+
+      document.getElementById("btnConfirmReset").addEventListener("click", function () {
+        resetGame();
+      });
+
+      /* Pornire aplicație */
+      initSCORM();
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
